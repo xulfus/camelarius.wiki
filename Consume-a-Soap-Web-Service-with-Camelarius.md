@@ -1,0 +1,103 @@
+# Calling SOAP Web Services with Camelarius
+
+## 1. Generate Java Client
+
+We will be using a simple web service from 
+http://www.thomas-bayer.com/axis2/services/BLZService?wsdl
+
+1. Save the above wsdl to you project, in `resources/wsdl`
+1. Add the following to your project.clj 
+```clojure
+  :java-source-paths ["src/generated/java"]
+  :wsimport {:wsdl-list ["resources/wsdl/BLZService.wsdl"]
+             :java-output-directory "src/generated/java"
+             :extra-options ["-extension"]}
+  :plugins [[lein-wsimport "1.0.0"]]
+  :dependencies [[org.clojure/clojure "1.6.0"]
+                 [org.apache.camel/camel-cxf "2.11.0"]                 
+                 [camelarius "0.4.1"]]       
+```
+See https://github.com/klauern/lein-wsimport
+
+1. Run `lein do wsimport, javac`
+1. You should have the necessary java files under `src/generated/java` and class files under `target/classes`
+```
+BLZService.java
+BLZServicePortType.java
+DetailsType.java
+GetBankResponseType.java
+GetBankType.java
+ObjectFactory.java
+package-info.java
+```
+
+## 2. Test It with a Route
+
+Create a clojure test file:
+```clojure
+(ns my-project.core-test
+  (:require [clojure.test :refer :all]
+            [clojure.pprint :refer :all]
+            [camelarius.core :refer :all]
+            [camelarius.util :refer :all]
+            [camelarius.test-util :refer :all])
+  (:import [com.thomas_bayer.blz GetBankType]))
+
+(deftest call-blz-soap
+  (let [context (make-context)
+       produce (make-producer context)
+       mock-dest (make-endpoint context "mock:dest")]
+   (defroute context
+     (from "direct:source")
+     ; create request
+     (process (processor (let [blz (get-body ex)  
+                               req (GetBankType.)]
+                           (.setBlz req blz)
+                           req)))
+     ; send to web service
+     (to (str "cxf://http://www.thomas-bayer.com/axis2/services/BLZService" 
+              "?serviceClass=com.thomas_bayer.blz.BLZServicePortType"))
+     ; wire-tap for logging
+     (wire-tap "seda:disp")
+     ; send downstream
+     (to "mock:dest"))
+
+   (defroute context
+     (from "seda:disp")
+     (process (processor (pprint (-> (get-body ex)
+                                     first
+                                     bean)))))
+                                     
+   (produce "direct:source" "37069521")
+   
+   (Thread/sleep 100) ; wait for the wire-tap
+
+   (is (received-counter mock-dest) 1)))
+
+```
+
+Run with `lein test`
+
+You should see this kind of output:
+```
+{:plz "40769",
+ :ort "Monheim am Rhein",
+ :class com.thomas_bayer.blz.DetailsType,
+ :bic "GENODED1MNH",
+ :bezeichnung "Raiffeisenbank Rhein-Berg"}
+ 
+Ran 1 tests containing 1 assertions.
+0 failures, 0 errors. 
+```
+
+That's it! So what happened?
+
+1. We create the soap request (of type `com.thomas_bayer.blz.GetBankType`).
+1. Send to the web service. Camel Magic &#8482; creates a client from the cxf-endpoint-url.
+1. We create a wire-tap for logging 
+1. send downstream
+
+The payload is a bit complicated, actually an `org.apache.cxf.message.MessageContentsList`. 
+You can access the actual message with `(first (get-body ex))` in a processor. 
+Turn that into a map with `bean`.
+
