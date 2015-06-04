@@ -1,4 +1,3 @@
-# Calling SOAP Web Services with Camelarius
 
 ## 1. Generate Java Client
 
