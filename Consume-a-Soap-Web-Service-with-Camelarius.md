@@ -29,11 +29,11 @@ GetBankType.java
 ObjectFactory.java
 package-info.java
 ```
-NB. If you're running java 8 (you are, aren't you?), you may need to create a file named `jaxp.properties` under `/path/to/jdk1.8.0/jre/lib` and then write this line in it:
+> **Note** If you're running java 8 (you are, aren't you?), you may need to create a file named `jaxp.properties` under `/path/to/jdk1.8.0/jre/lib` and then write this line in it:
 
-    javax.xml.accessExternalSchema = all
+>     javax.xml.accessExternalSchema = all
 
-Otherwise you may get an ugly exception about the schema validation.
+> Otherwise you may get an ugly exception about the schema validation.
 
 ## 2. Test It with a Route
 
