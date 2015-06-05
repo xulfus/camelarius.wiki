@@ -101,6 +101,6 @@ That's it! So what happened?
 1. We create a wire-tap for logging 
 1. send downstream
 
-The payload is a bit complicated, actually an `org.apache.cxf.message.MessageContentsList`. 
+The payload is an `org.apache.cxf.message.MessageContentsList`. 
 You can access the actual message with `(first (get-body ex))` in a processor. 
 Turn that into a map with `bean`.
