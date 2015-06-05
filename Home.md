@@ -1,1 +1,4 @@
-Welcome to the camelarius wiki!
+Recipes:
+
+[[Consume a Soap Service|Consume a Soap Web Service with Camelarius]]
+
