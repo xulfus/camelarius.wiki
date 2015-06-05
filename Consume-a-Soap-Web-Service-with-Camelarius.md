@@ -53,17 +53,13 @@ Create a clojure test file:
        mock-dest (make-endpoint context "mock:dest")]
    (defroute context
      (from "direct:source")
-     ; create request
      (process (processor (let [blz (get-body ex)  
                                req (GetBankType.)]
                            (.setBlz req blz)
                            req)))
-     ; send to web service
      (to (str "cxf://http://www.thomas-bayer.com/axis2/services/BLZService" 
               "?serviceClass=com.thomas_bayer.blz.BLZServicePortType"))
-     ; wire-tap for logging
      (wire-tap "seda:disp")
-     ; send downstream
      (to "mock:dest"))
 
    (defroute context
@@ -82,8 +78,9 @@ Create a clojure test file:
 
 Run with `lein test`
 
-You should see this kind of output:
+You should see something like this:
 ```
+INFO: Creating Service {http://thomas-bayer.com/blz/}BLZServicePortTypeService from class com.thomas_bayer.blz.BLZServicePortType
 {:plz "40769",
  :ort "Monheim am Rhein",
  :class com.thomas_bayer.blz.DetailsType,
@@ -96,10 +93,26 @@ Ran 1 tests containing 1 assertions.
 
 That's it! So what happened?
 
-1. We create the soap request (of type `com.thomas_bayer.blz.GetBankType`).
-1. Send to the web service. Camel Magic &#8482; creates a client from the cxf-endpoint-url.
-1. We create a wire-tap for logging 
-1. send downstream
+* We create the soap request (of type `com.thomas_bayer.blz.GetBankType`).
+```clojure
+     (process (processor (let [blz (get-body ex)  
+                               req (GetBankType.)]
+                           (.setBlz req blz)
+                           req)))
+```
+* Call the web service. Camel Magic&#8482; creates a client from the cxf endpoint url.
+```clojure
+     (to (str "cxf://http://www.thomas-bayer.com/axis2/services/BLZService" 
+              "?serviceClass=com.thomas_bayer.blz.BLZServicePortType"))
+```
+* Create a wire-tap for logging 
+```
+    (wire-tap "seda:disp")
+```
+* send the response downstream
+```
+    (to "mock:dest")
+```
 
 The payload is an `org.apache.cxf.message.MessageContentsList`. 
 You can access the actual message with `(first (get-body ex))` in a processor. 
