@@ -117,3 +117,8 @@ That's it! So what happened?
 The payload is an `org.apache.cxf.message.MessageContentsList`. 
 You can access the actual message with `(first (get-body ex))` in a processor. 
 Turn that into a map with `bean`.
+```clojure
+     (process (processor (pprint (-> (get-body ex)
+                                     first
+                                     bean)))))
+```
