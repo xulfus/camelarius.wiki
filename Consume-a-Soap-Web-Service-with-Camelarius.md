@@ -29,6 +29,11 @@ GetBankType.java
 ObjectFactory.java
 package-info.java
 ```
+NB. If you're running java 8 (you are, aren't you?), you may need to create a file named `jaxp.properties` under `/path/to/jdk1.8.0/jre/lib` and then write this line in it:
+
+    javax.xml.accessExternalSchema = all
+
+Otherwise you may get an ugly exception about the schema validation.
 
 ## 2. Test It with a Route
 
@@ -99,4 +104,3 @@ That's it! So what happened?
 The payload is a bit complicated, actually an `org.apache.cxf.message.MessageContentsList`. 
 You can access the actual message with `(first (get-body ex))` in a processor. 
 Turn that into a map with `bean`.
-
