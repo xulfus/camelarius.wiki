@@ -14,7 +14,7 @@ http://www.thomas-bayer.com/axis2/services/BLZService?wsdl
   :plugins [[lein-wsimport "1.0.0"]]
   :dependencies [[org.clojure/clojure "1.6.0"]
                  [org.apache.camel/camel-cxf "2.11.0"]                 
-                 [camelarius "0.4.1"]]       
+                 [camelarius "0.4.2"]]       
 ```
 See https://github.com/klauern/lein-wsimport
 
